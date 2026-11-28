@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:smart_inventory/core/constants.dart';
+import 'package:smart_inventory/core/theme.dart';
+import 'package:smart_inventory/data/database/db_helper.dart';
+import 'package:smart_inventory/screens/home_screen.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const SmartInventoryApp());
+}
+
+class SmartInventoryApp extends StatelessWidget {
+  const SmartInventoryApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      home: const _DatabaseStartupScreen(),
+    );
+  }
+}
+
+class _DatabaseStartupScreen extends StatefulWidget {
+  const _DatabaseStartupScreen();
+
+  @override
+  State<_DatabaseStartupScreen> createState() => _DatabaseStartupScreenState();
+}
+
+class _DatabaseStartupScreenState extends State<_DatabaseStartupScreen> {
+  late Future<void> _initialization;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialization = _initializeDatabase();
+  }
+
+  Future<void> _initializeDatabase() async {
+    await DatabaseHelper.instance.database;
+  }
+
+  void _retry() {
+    setState(() {
+      _initialization = _initializeDatabase();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _initialization,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('The local database could not be opened.'),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${snapshot.error}',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _retry,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return const HomeScreen();
+      },
+    );
+  }
+}
