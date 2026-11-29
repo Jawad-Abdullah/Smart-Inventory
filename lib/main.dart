@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/core/theme.dart';
 import 'package:smart_inventory/data/database/db_helper.dart';
-import 'package:smart_inventory/screens/home_screen.dart';
+import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const SmartInventoryApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(),
+        ),
+      ],
+      child: const SmartInventoryApp(),
+    ),
+  );
 }
 
 class SmartInventoryApp extends StatelessWidget {
@@ -86,7 +97,7 @@ class _DatabaseStartupScreenState extends State<_DatabaseStartupScreen> {
           );
         }
 
-        return const HomeScreen();
+        return const SplashScreen();
       },
     );
   }

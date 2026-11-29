@@ -1,4 +1,5 @@
 import 'package:bcrypt/bcrypt.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
@@ -91,10 +92,7 @@ class DatabaseHelper {
 
   Future<void> _seedInitialData(Database database) async {
     final timestamp = DateTime.now().toIso8601String();
-    final passwordHash = BCrypt.hashpw(
-      defaultAdminPassword,
-      BCrypt.gensalt(),
-    );
+    final passwordHash = await compute(_hashPassword, defaultAdminPassword);
     final admin = User(
       name: defaultAdminName,
       email: defaultAdminEmail,
@@ -117,4 +115,8 @@ class DatabaseHelper {
   ) async {
     // Add incremental schema migrations here when the database version changes.
   }
+}
+
+String _hashPassword(String password) {
+  return BCrypt.hashpw(password, BCrypt.gensalt());
 }
