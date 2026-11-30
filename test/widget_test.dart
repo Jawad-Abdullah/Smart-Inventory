@@ -1,13 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_inventory/data/models/user.dart';
+import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/screens/home_screen.dart';
+import 'package:smart_inventory/widgets/admin_only.dart';
 
 void main() {
-  testWidgets('home screen shows the application name', (tester) async {
+  testWidgets('home screen switches between its three tabs', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
+      ChangeNotifierProvider<AuthProvider>(
+        create: (_) => _TestAuthProvider(_testUser(role: 'Staff')),
+        child: const MaterialApp(home: HomeScreen()),
+      ),
     );
 
-    expect(find.text('Smart Inventory'), findsNWidgets(2));
+    expect(find.text('Products coming soon'), findsOneWidget);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('History coming soon'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Staff'), findsOneWidget);
+    expect(find.text('Admin tools'), findsNothing);
   });
+
+  testWidgets('admin-only widget follows the current user role', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>(
+        key: const ValueKey('staff-provider'),
+        create: (_) => _TestAuthProvider(_testUser(role: 'Staff')),
+        child: const MaterialApp(
+          home: Scaffold(body: AdminOnly(child: Text('Admin tools'))),
+        ),
+      ),
+    );
+    expect(find.text('Admin tools'), findsNothing);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>(
+        key: const ValueKey('admin-provider'),
+        create: (_) => _TestAuthProvider(_testUser(role: 'Admin')),
+        child: const MaterialApp(
+          home: Scaffold(body: AdminOnly(child: Text('Admin tools'))),
+        ),
+      ),
+    );
+    expect(find.text('Admin tools'), findsOneWidget);
+  });
+}
+
+User _testUser({required String role}) {
+  return User(
+    id: 1,
+    name: 'Test User',
+    email: 'test@example.com',
+    passwordHash: 'not-used',
+    role: role,
+    createdAt: '2025-01-01T00:00:00.000',
+  );
+}
+
+class _TestAuthProvider extends AuthProvider {
+  _TestAuthProvider(this._user);
+
+  final User _user;
+
+  @override
+  User? get currentUser => _user;
 }

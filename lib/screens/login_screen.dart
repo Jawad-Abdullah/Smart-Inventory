@@ -4,6 +4,7 @@ import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/core/validators.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/screens/home_screen.dart';
+import 'package:smart_inventory/screens/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -146,9 +147,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     TextButton(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Account creation is coming next'),
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RegisterScreen(),
                           ),
                         );
                       },
