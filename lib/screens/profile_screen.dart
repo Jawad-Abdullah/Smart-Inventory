@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:smart_inventory/data/models/user.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/screens/login_screen.dart';
+import 'package:smart_inventory/screens/categories_screen.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -142,6 +143,22 @@ class _ProfileDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.category_outlined),
+            title: const Text('Manage categories'),
+            subtitle: const Text('View and organize product categories'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CategoriesScreen(),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: isLoggingOut ? null : onLogout,
           icon: isLoggingOut

@@ -4,6 +4,7 @@ import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/core/theme.dart';
 import 'package:smart_inventory/data/database/db_helper.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/providers/category_provider.dart';
 import 'package:smart_inventory/screens/splash_screen.dart';
 
 void main() {
@@ -13,6 +14,9 @@ void main() {
       providers: [
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider(),
+        ),
+        ChangeNotifierProvider<CategoryProvider>(
+          create: (_) => CategoryProvider(),
         ),
       ],
       child: const SmartInventoryApp(),
