@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/screens/profile_screen.dart';
+import 'package:smart_inventory/screens/products_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,7 +16,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const List<String> _titles = ['Products', 'History', 'Profile'];
 
   final List<Widget> _pages = const [
-    _ComingSoonPage(label: 'Products coming soon'),
+    ProductsScreen(),
     _ComingSoonPage(label: 'History coming soon'),
     ProfileScreen(),
   ];

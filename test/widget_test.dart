@@ -1,21 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_inventory/data/models/category.dart';
+import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/data/models/user.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/providers/category_provider.dart';
+import 'package:smart_inventory/providers/product_provider.dart';
 import 'package:smart_inventory/screens/home_screen.dart';
+import 'package:smart_inventory/services/category_service.dart';
+import 'package:smart_inventory/services/product_service.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
 
 void main() {
   testWidgets('home screen switches between its three tabs', (tester) async {
     await tester.pumpWidget(
-      ChangeNotifierProvider<AuthProvider>(
-        create: (_) => _TestAuthProvider(_testUser(role: 'Staff')),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>(
+            create: (_) => _TestAuthProvider(_testUser(role: 'Staff')),
+          ),
+          ChangeNotifierProvider<CategoryProvider>(
+            create: (_) => CategoryProvider(service: _TestCategoryService()),
+          ),
+          ChangeNotifierProvider<ProductProvider>(
+            create: (_) => ProductProvider(service: _TestProductService()),
+          ),
+        ],
         child: const MaterialApp(home: HomeScreen()),
       ),
     );
 
-    expect(find.text('Products coming soon'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('No products yet'), findsOneWidget);
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
     expect(find.text('History coming soon'), findsOneWidget);
@@ -71,4 +88,14 @@ class _TestAuthProvider extends AuthProvider {
 
   @override
   User? get currentUser => _user;
+}
+
+class _TestCategoryService extends CategoryService {
+  @override
+  Future<List<Category>> getAll() async => const [];
+}
+
+class _TestProductService extends ProductService {
+  @override
+  Future<List<Product>> getAll() async => const [];
 }
