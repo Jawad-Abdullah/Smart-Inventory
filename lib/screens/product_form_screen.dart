@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/models/category.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/providers/category_provider.dart';
@@ -226,7 +227,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             controller: _priceController,
             decoration: const InputDecoration(
               labelText: 'Price',
-              prefixText: '\$ ',
+              prefixText: '$currencyCode ',
               border: OutlineInputBorder(),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

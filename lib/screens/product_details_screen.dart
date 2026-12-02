@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
@@ -163,7 +164,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         _DetailRow(
           label: 'Price',
-          value: '\$${product.price.toStringAsFixed(2)}',
+          value: '$currencyCode ${product.price.toStringAsFixed(2)}',
         ),
         _DetailRow(label: 'Created', value: _formatDate(product.createdAt)),
         _DetailRow(

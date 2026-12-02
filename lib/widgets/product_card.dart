@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/widgets/status_badge.dart';
 
@@ -34,7 +35,7 @@ class ProductCard extends StatelessWidget {
               Text(product.categoryName ?? 'Uncategorized'),
               const SizedBox(height: 4),
               Text(
-                '\$${product.price.toStringAsFixed(2)} · '
+                '$currencyCode ${product.price.toStringAsFixed(2)} · '
                 'Quantity: ${product.quantity}',
               ),
             ],

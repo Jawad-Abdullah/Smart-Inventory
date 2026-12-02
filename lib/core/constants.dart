@@ -1,4 +1,5 @@
 const String appName = 'Smart Inventory';
+const String currencyCode = 'PKR';
 const int lowStockThreshold = 5;
 
 const String defaultAdminName = 'Administrator';
