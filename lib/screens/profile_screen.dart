@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_inventory/data/models/user.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/providers/product_provider.dart';
 import 'package:smart_inventory/screens/login_screen.dart';
 import 'package:smart_inventory/screens/categories_screen.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
@@ -15,6 +16,69 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoggingOut = false;
+  bool _isGeneratingSamples = false;
+  bool _isDeletingSamples = false;
+
+  Future<void> _generateSamples() async {
+    setState(() => _isGeneratingSamples = true);
+    final provider = context.read<ProductProvider>();
+    final count = await provider.generateSampleProducts();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          count == null
+              ? provider.error ?? 'Unable to generate sample products'
+              : 'Generated $count sample products',
+        ),
+      ),
+    );
+    setState(() => _isGeneratingSamples = false);
+  }
+
+  Future<void> _deleteSamples() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete sample products?'),
+        content: const Text(
+          'This will hide all products whose names start with "Sample".',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() => _isDeletingSamples = true);
+    final provider = context.read<ProductProvider>();
+    final count = await provider.deleteSampleProducts();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          count == null
+              ? provider.error ?? 'Unable to delete sample products'
+              : 'Deleted $count sample products',
+        ),
+      ),
+    );
+    setState(() => _isDeletingSamples = false);
+  }
 
   Future<void> _logout() async {
     final confirmed = await showDialog<bool>(
@@ -78,6 +142,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             user: user,
             onLogout: _logout,
             isLoggingOut: _isLoggingOut,
+            onGenerateSamples: _generateSamples,
+            onDeleteSamples: _deleteSamples,
+            isGeneratingSamples: _isGeneratingSamples,
+            isDeletingSamples: _isDeletingSamples,
           ),
         ),
       ),
@@ -90,11 +158,19 @@ class _ProfileDetails extends StatelessWidget {
     required this.user,
     required this.onLogout,
     required this.isLoggingOut,
+    required this.onGenerateSamples,
+    required this.onDeleteSamples,
+    required this.isGeneratingSamples,
+    required this.isDeletingSamples,
   });
 
   final User user;
   final VoidCallback onLogout;
   final bool isLoggingOut;
+  final VoidCallback onGenerateSamples;
+  final VoidCallback onDeleteSamples;
+  final bool isGeneratingSamples;
+  final bool isDeletingSamples;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +219,46 @@ class _ProfileDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        AdminOnly(
+          child: Column(
+            children: [
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.playlist_add),
+                  title: const Text('Generate 200 sample products'),
+                  subtitle: const Text(
+                    'Add random products across existing categories',
+                  ),
+                  trailing: isGeneratingSamples
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.chevron_right),
+                  onTap: isGeneratingSamples ? null : onGenerateSamples,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.delete_sweep_outlined),
+                  title: const Text('Delete sample products'),
+                  subtitle: const Text('Hide generated products'),
+                  trailing: isDeletingSamples
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.chevron_right),
+                  onTap: isDeletingSamples ? null : onDeleteSamples,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         Card(
           child: ListTile(
             leading: const Icon(Icons.category_outlined),

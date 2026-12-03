@@ -41,6 +41,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Staff'), findsOneWidget);
     expect(find.text('Admin tools'), findsNothing);
+    expect(find.text('Generate 200 sample products'), findsNothing);
+    expect(find.text('Delete sample products'), findsNothing);
   });
 
   testWidgets('admin-only widget follows the current user role', (
@@ -98,4 +100,24 @@ class _TestCategoryService extends CategoryService {
 class _TestProductService extends ProductService {
   @override
   Future<List<Product>> getAll() async => const [];
+
+  @override
+  Future<List<Product>> getProducts({
+    String? search,
+    int? categoryId,
+    String sortBy = 'created_at',
+    String order = 'DESC',
+    bool lowStockOnly = false,
+    int limit = 10,
+    int offset = 0,
+  }) async =>
+      const [];
+
+  @override
+  Future<int> getProductsCount({
+    String? search,
+    int? categoryId,
+    bool lowStockOnly = false,
+  }) async =>
+      0;
 }

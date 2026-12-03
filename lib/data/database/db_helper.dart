@@ -12,7 +12,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _databaseVersion = 1;
+  static const int _databaseVersion = 2;
   static const String _databaseFileName = 'smart_inventory.db';
 
   Database? _database;
@@ -113,7 +113,15 @@ class DatabaseHelper {
     int oldVersion,
     int newVersion,
   ) async {
-    // Add incremental schema migrations here when the database version changes.
+    if (oldVersion < 2) {
+      await database.execute(
+        'CREATE INDEX IF NOT EXISTS idx_products_sku ON products (sku)',
+      );
+      await database.execute(
+        'CREATE INDEX IF NOT EXISTS idx_products_category_id '
+        'ON products (category_id)',
+      );
+    }
   }
 }
 

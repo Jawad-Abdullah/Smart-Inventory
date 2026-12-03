@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:sqflite/sqflite.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/data/repositories/category_repository.dart';
@@ -12,10 +14,90 @@ class ProductService {
 
   final ProductRepository _repository;
   final CategoryRepository _categoryRepository;
+  final Random _random = Random.secure();
 
   Future<List<Product>> getAll() => _repository.getAll();
 
+  Future<List<Product>> getProducts({
+    String? search,
+    int? categoryId,
+    String sortBy = 'created_at',
+    String order = 'DESC',
+    bool lowStockOnly = false,
+    int limit = 10,
+    int offset = 0,
+  }) {
+    return _repository.getProducts(
+      search: search,
+      categoryId: categoryId,
+      sortBy: sortBy,
+      order: order,
+      lowStockOnly: lowStockOnly,
+      limit: limit,
+      offset: offset,
+    );
+  }
+
+  Future<int> getProductsCount({
+    String? search,
+    int? categoryId,
+    bool lowStockOnly = false,
+  }) {
+    return _repository.getProductsCount(
+      search: search,
+      categoryId: categoryId,
+      lowStockOnly: lowStockOnly,
+    );
+  }
+
   Future<Product?> getById(int id) => _repository.getById(id);
+
+  Future<int> generateSampleProducts({int count = 200}) async {
+    if (count <= 0) {
+      throw const ProductException('Sample product count must be positive');
+    }
+    final categories = await _categoryRepository.getAll();
+    final categoryIds = categories
+        .map((category) => category.id)
+        .whereType<int>()
+        .toList(growable: false);
+    if (categoryIds.isEmpty) {
+      throw const ProductException(
+        'Create at least one category before generating sample products',
+      );
+    }
+
+    const sampleNames = [
+      'Notebook',
+      'Water Bottle',
+      'Desk Lamp',
+      'Wireless Mouse',
+      'Travel Mug',
+      'Phone Charger',
+      'Storage Box',
+      'Headphones',
+      'Ballpoint Pen',
+      'USB Drive',
+    ];
+    final now = DateTime.now();
+    final skuSeed = '${now.microsecondsSinceEpoch}-${_random.nextInt(1000000)}';
+    final products = List<Product>.generate(count, (index) {
+      final timestamp =
+          now.add(Duration(microseconds: index)).toIso8601String();
+      return Product(
+        name: 'Sample ${sampleNames[index % sampleNames.length]} ${index + 1}',
+        sku: 'SAMPLE-$skuSeed-${index + 1}',
+        quantity: _random.nextInt(51),
+        price: (_random.nextInt(499001) + 999) / 100,
+        categoryId: categoryIds[_random.nextInt(categoryIds.length)],
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      );
+    }, growable: false);
+    return _repository.insertMany(products);
+  }
+
+  Future<int> deleteSampleProducts() => _repository.softDeleteSamples();
 
   Future<int> create(Product product) async {
     final validated = await _validate(product);
