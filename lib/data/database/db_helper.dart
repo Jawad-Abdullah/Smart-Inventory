@@ -12,7 +12,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 3;
   static const String _databaseFileName = 'smart_inventory.db';
 
   Database? _database;
@@ -86,6 +86,10 @@ class DatabaseHelper {
         FOREIGN KEY (user_id) REFERENCES users (id)
       )
     ''');
+    await database.execute(
+      'CREATE INDEX idx_stock_history_product_id '
+      'ON stock_history (product_id)',
+    );
 
     await _seedInitialData(database);
   }
@@ -120,6 +124,12 @@ class DatabaseHelper {
       await database.execute(
         'CREATE INDEX IF NOT EXISTS idx_products_category_id '
         'ON products (category_id)',
+      );
+    }
+    if (oldVersion < 3) {
+      await database.execute(
+        'CREATE INDEX IF NOT EXISTS idx_stock_history_product_id '
+        'ON stock_history (product_id)',
       );
     }
   }

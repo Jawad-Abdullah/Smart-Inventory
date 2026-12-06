@@ -7,6 +7,8 @@ class StockHistory {
     required this.quantityAfter,
     required this.reason,
     required this.createdAt,
+    this.productName,
+    this.userName,
   });
 
   final int? id;
@@ -16,6 +18,8 @@ class StockHistory {
   final int quantityAfter;
   final String reason;
   final String createdAt;
+  final String? productName;
+  final String? userName;
 
   Map<String, Object?> toMap() {
     return {
@@ -26,6 +30,8 @@ class StockHistory {
       'quantity_after': quantityAfter,
       'reason': reason,
       'created_at': createdAt,
+      if (productName != null) 'product_name': productName,
+      if (userName != null) 'user_name': userName,
     };
   }
 
@@ -38,6 +44,8 @@ class StockHistory {
       quantityAfter: map['quantity_after'] as int,
       reason: map['reason'] as String,
       createdAt: map['created_at'] as String,
+      productName: map['product_name'] as String?,
+      userName: map['user_name'] as String?,
     );
   }
 }

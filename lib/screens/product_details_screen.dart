@@ -4,7 +4,9 @@ import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
+import 'package:smart_inventory/providers/stock_provider.dart';
 import 'package:smart_inventory/screens/product_form_screen.dart';
+import 'package:smart_inventory/services/stock_service.dart';
 import 'package:smart_inventory/widgets/confirm_dialog.dart';
 import 'package:smart_inventory/widgets/error_view.dart';
 import 'package:smart_inventory/widgets/loading_view.dart';
@@ -43,6 +45,41 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       ),
     );
     if (mounted) {
+      await _reload();
+    }
+  }
+
+  Future<void> _debugStockIn(Product product) async {
+    final userId = context.read<AuthProvider>().currentUser?.id;
+    final productId = product.id;
+    if (userId == null || productId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User or product is unavailable')),
+      );
+      return;
+    }
+
+    final stockProvider = context.read<StockProvider>();
+    final updated = await stockProvider.changeStock(
+      productId: productId,
+      type: StockChangeType.inStock,
+      amount: 1,
+      reason: 'debug test',
+      userId: userId,
+    );
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          updated
+              ? 'Stock increased by 1'
+              : stockProvider.error ?? 'Unable to update stock',
+        ),
+      ),
+    );
+    if (updated) {
       await _reload();
     }
   }
@@ -107,6 +144,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   Widget _buildDetails(Product product, bool isAdmin) {
     final theme = Theme.of(context);
+    final stockLoading = context.watch<StockProvider>().loading;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -171,6 +209,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             label: 'Last updated', value: _formatDate(product.updatedAt)),
         if (isAdmin) ...[
           const SizedBox(height: 24),
+          OutlinedButton.icon(
+            key: const ValueKey('debug-stock-in'),
+            onPressed: stockLoading ? null : () => _debugStockIn(product),
+            icon: stockLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.add),
+            label: const Text('Debug: +1 stock (IN)'),
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _edit(product),
             icon: const Icon(Icons.edit_outlined),
