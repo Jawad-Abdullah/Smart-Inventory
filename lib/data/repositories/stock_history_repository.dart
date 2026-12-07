@@ -12,6 +12,7 @@ class StockHistoryRepository {
   Future<List<StockHistory>> getHistory({
     int? productId,
     int? userId,
+    String? search,
     DateTime? fromDate,
     DateTime? toDate,
     int limit = 10,
@@ -21,6 +22,7 @@ class StockHistoryRepository {
     final filters = _buildFilters(
       productId: productId,
       userId: userId,
+      search: search,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -45,18 +47,25 @@ class StockHistoryRepository {
   Future<int> getHistoryCount({
     int? productId,
     int? userId,
+    String? search,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
     final filters = _buildFilters(
       productId: productId,
       userId: userId,
+      search: search,
       fromDate: fromDate,
       toDate: toDate,
     );
     final database = await _databaseProvider();
     final rows = await database.rawQuery(
-      'SELECT COUNT(*) AS history_count FROM stock_history h ${filters.sql}',
+      '''
+      SELECT COUNT(*) AS history_count
+      FROM stock_history h
+      INNER JOIN products p ON p.id = h.product_id
+      ${filters.sql}
+      ''',
       filters.arguments,
     );
     return Sqflite.firstIntValue(rows) ?? 0;
@@ -73,6 +82,7 @@ class StockHistoryRepository {
   _HistoryFilters _buildFilters({
     int? productId,
     int? userId,
+    String? search,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -85,6 +95,11 @@ class StockHistoryRepository {
     if (userId != null) {
       conditions.add('h.user_id = ?');
       arguments.add(userId);
+    }
+    final normalizedSearch = search?.trim();
+    if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
+      conditions.add('LOWER(p.name) LIKE LOWER(?)');
+      arguments.add('%$normalizedSearch%');
     }
     if (fromDate != null) {
       conditions.add('h.created_at >= ?');

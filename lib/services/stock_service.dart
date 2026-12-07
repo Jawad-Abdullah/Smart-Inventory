@@ -8,7 +8,7 @@ class StockService {
 
   final StockRepository _repository;
 
-  Future<void> changeStock({
+  Future<StockChangeResult> changeStock({
     required int productId,
     required StockChangeType type,
     required num amount,
@@ -36,7 +36,7 @@ class StockService {
     final changeAmount =
         type == StockChangeType.inStock ? integerAmount : -integerAmount;
     try {
-      await _repository.changeStock(
+      return await _repository.changeStock(
         productId: productId,
         userId: userId,
         changeAmount: changeAmount,

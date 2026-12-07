@@ -2,15 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/models/product.dart';
+import 'package:smart_inventory/data/models/stock_history.dart';
+import 'package:smart_inventory/data/repositories/stock_history_repository.dart';
+import 'package:smart_inventory/data/repositories/stock_repository.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/providers/history_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
 import 'package:smart_inventory/providers/stock_provider.dart';
 import 'package:smart_inventory/screens/product_form_screen.dart';
+import 'package:smart_inventory/services/local_notification_service.dart';
 import 'package:smart_inventory/services/stock_service.dart';
 import 'package:smart_inventory/widgets/confirm_dialog.dart';
 import 'package:smart_inventory/widgets/error_view.dart';
 import 'package:smart_inventory/widgets/loading_view.dart';
 import 'package:smart_inventory/widgets/status_badge.dart';
+import 'package:smart_inventory/widgets/stock_change_dialog.dart';
+import 'package:smart_inventory/widgets/stock_history_tile.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({required this.productId, super.key});
@@ -23,33 +30,32 @@ class ProductDetailsScreen extends StatefulWidget {
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   late Future<Product?> _productFuture;
+  late Future<List<StockHistory>> _historyFuture;
 
   @override
   void initState() {
     super.initState();
     _productFuture = context.read<ProductProvider>().getById(widget.productId);
+    _historyFuture = _loadProductHistory();
+  }
+
+  Future<List<StockHistory>> _loadProductHistory() {
+    return StockHistoryRepository().getHistory(
+      productId: widget.productId,
+      limit: 10,
+    );
   }
 
   Future<void> _reload() async {
     setState(() {
       _productFuture =
           context.read<ProductProvider>().getById(widget.productId);
+      _historyFuture = _loadProductHistory();
     });
     await _productFuture;
   }
 
-  Future<void> _edit(Product product) async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => ProductFormScreen(product: product),
-      ),
-    );
-    if (mounted) {
-      await _reload();
-    }
-  }
-
-  Future<void> _debugStockIn(Product product) async {
+  Future<void> _changeStock(Product product, StockChangeType type) async {
     final userId = context.read<AuthProvider>().currentUser?.id;
     final productId = product.id;
     if (userId == null || productId == null) {
@@ -59,27 +65,70 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       return;
     }
 
-    final stockProvider = context.read<StockProvider>();
-    final updated = await stockProvider.changeStock(
-      productId: productId,
-      type: StockChangeType.inStock,
-      amount: 1,
-      reason: 'debug test',
-      userId: userId,
+    final result = await showDialog<StockChangeResult>(
+      context: context,
+      builder: (_) => StockChangeDialog(
+        productId: productId,
+        productName: product.name,
+        userId: userId,
+        type: type,
+      ),
     );
+    if (result == null || !mounted) {
+      return;
+    }
+
+    await _reload();
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          updated
-              ? 'Stock increased by 1'
-              : stockProvider.error ?? 'Unable to update stock',
-        ),
+
+    final isStockOut = type == StockChangeType.outStock;
+    var message = isStockOut ? 'Stock decreased' : 'Stock increased';
+    if (isStockOut && result.isLowStock) {
+      message = result.isOutOfStock
+          ? 'Out of stock: ${product.name}'
+          : 'Low stock warning: ${product.name} has '
+              '${result.quantityAfter} remaining';
+      if (result.becameLowStock) {
+        try {
+          final notified =
+              await LocalNotificationService.instance.showLowStock(
+            productId: productId,
+            productName: product.name,
+            quantity: result.quantityAfter,
+          );
+          if (!notified) {
+            message = '$message. Notification permission is disabled';
+          }
+        } catch (error) {
+          message = '$message. Notification failed: $error';
+        }
+      }
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
+
+  Future<void> _viewAllHistory() async {
+    await context
+        .read<HistoryProvider>()
+        .openProductHistory(widget.productId);
+    if (mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  Future<void> _edit(Product product) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ProductFormScreen(product: product),
       ),
     );
-    if (updated) {
+    if (mounted) {
       await _reload();
     }
   }
@@ -158,7 +207,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
             if (product.isLowStock)
               StatusBadge(
-                text: 'Low stock',
+                text: product.quantity == 0 ? 'Out of stock' : 'Low stock',
                 color: theme.colorScheme.error,
               ),
           ],
@@ -179,7 +228,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Low stock: only ${product.quantity} remaining',
+                      product.quantity == 0
+                          ? 'Out of stock'
+                          : 'Low stock: only ${product.quantity} remaining',
                       style: TextStyle(
                         color: theme.colorScheme.onErrorContainer,
                       ),
@@ -196,31 +247,43 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           label: 'Category',
           value: product.categoryName ?? 'Uncategorized',
         ),
-        _DetailRow(
-          label: 'Quantity',
-          value: '${product.quantity}',
-        ),
+        _DetailRow(label: 'Quantity', value: '${product.quantity}'),
         _DetailRow(
           label: 'Price',
           value: '$currencyCode ${product.price.toStringAsFixed(2)}',
         ),
         _DetailRow(label: 'Created', value: _formatDate(product.createdAt)),
         _DetailRow(
-            label: 'Last updated', value: _formatDate(product.updatedAt)),
+          label: 'Last updated',
+          value: _formatDate(product.updatedAt),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                key: const ValueKey('stock-in-button'),
+                onPressed: stockLoading
+                    ? null
+                    : () => _changeStock(product, StockChangeType.inStock),
+                icon: const Icon(Icons.add),
+                label: const Text('Stock In'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey('stock-out-button'),
+                onPressed: stockLoading
+                    ? null
+                    : () => _changeStock(product, StockChangeType.outStock),
+                icon: const Icon(Icons.remove),
+                label: const Text('Stock Out'),
+              ),
+            ),
+          ],
+        ),
         if (isAdmin) ...[
-          const SizedBox(height: 24),
-          OutlinedButton.icon(
-            key: const ValueKey('debug-stock-in'),
-            onPressed: stockLoading ? null : () => _debugStockIn(product),
-            icon: stockLoading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.add),
-            label: const Text('Debug: +1 stock (IN)'),
-          ),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _edit(product),
@@ -237,6 +300,62 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
           ),
         ],
+        const SizedBox(height: 28),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Recent stock history',
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('view-all-product-history'),
+              onPressed: _viewAllHistory,
+              child: const Text('View all'),
+            ),
+          ],
+        ),
+        FutureBuilder<List<StockHistory>>(
+          future: _historyFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snapshot.hasError) {
+              return ListTile(
+                title: const Text('Unable to load stock history'),
+                trailing: IconButton(
+                  tooltip: 'Retry',
+                  onPressed: () {
+                    setState(() => _historyFuture = _loadProductHistory());
+                  },
+                  icon: const Icon(Icons.refresh),
+                ),
+              );
+            }
+            final entries = snapshot.data ?? const <StockHistory>[];
+            if (entries.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No stock changes recorded yet'),
+              );
+            }
+            return Column(
+              children: entries
+                  .map(
+                    (entry) => StockHistoryTile(
+                      key: ValueKey<String>('product-history-${entry.id}'),
+                      history: entry,
+                    ),
+                  )
+                  .toList(growable: false),
+            );
+          },
+        ),
       ],
     );
   }

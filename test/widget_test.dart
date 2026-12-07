@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_inventory/data/models/category.dart';
 import 'package:smart_inventory/data/models/product.dart';
+import 'package:smart_inventory/data/models/stock_history.dart';
 import 'package:smart_inventory/data/models/user.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/category_provider.dart';
+import 'package:smart_inventory/providers/history_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
+import 'package:smart_inventory/data/repositories/stock_history_repository.dart';
 import 'package:smart_inventory/screens/home_screen.dart';
 import 'package:smart_inventory/services/category_service.dart';
 import 'package:smart_inventory/services/product_service.dart';
@@ -26,6 +29,11 @@ void main() {
           ChangeNotifierProvider<ProductProvider>(
             create: (_) => ProductProvider(service: _TestProductService()),
           ),
+          ChangeNotifierProvider<HistoryProvider>(
+            create: (_) => HistoryProvider(
+              repository: _TestStockHistoryRepository(),
+            ),
+          ),
         ],
         child: const MaterialApp(home: HomeScreen()),
       ),
@@ -35,7 +43,7 @@ void main() {
     expect(find.text('No products yet'), findsOneWidget);
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
-    expect(find.text('History coming soon'), findsOneWidget);
+    expect(find.text('No stock history found'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -118,6 +126,30 @@ class _TestProductService extends ProductService {
     String? search,
     int? categoryId,
     bool lowStockOnly = false,
+  }) async =>
+      0;
+}
+
+class _TestStockHistoryRepository extends StockHistoryRepository {
+  @override
+  Future<List<StockHistory>> getHistory({
+    int? productId,
+    int? userId,
+    String? search,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int limit = 10,
+    int offset = 0,
+  }) async =>
+      const [];
+
+  @override
+  Future<int> getHistoryCount({
+    int? productId,
+    int? userId,
+    String? search,
+    DateTime? fromDate,
+    DateTime? toDate,
   }) async =>
       0;
 }

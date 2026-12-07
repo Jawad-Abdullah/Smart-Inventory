@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:smart_inventory/core/constants.dart';
 import 'package:smart_inventory/data/database/db_helper.dart';
 
 class StockRepository {
@@ -8,14 +9,14 @@ class StockRepository {
 
   final Future<Database> Function() _databaseProvider;
 
-  Future<void> changeStock({
+  Future<StockChangeResult> changeStock({
     required int productId,
     required int userId,
     required int changeAmount,
     required String reason,
   }) async {
     final database = await _databaseProvider();
-    await database.transaction((transaction) async {
+    return database.transaction((transaction) async {
       final products = await transaction.query(
         'products',
         columns: ['quantity'],
@@ -57,8 +58,30 @@ class StockRepository {
           'created_at': createdAt,
         },
       );
+      return StockChangeResult(
+        quantityBefore: currentQuantity,
+        quantityAfter: quantityAfter,
+        changeAmount: changeAmount,
+      );
     });
   }
+}
+
+class StockChangeResult {
+  const StockChangeResult({
+    required this.quantityBefore,
+    required this.quantityAfter,
+    required this.changeAmount,
+  });
+
+  final int quantityBefore;
+  final int quantityAfter;
+  final int changeAmount;
+
+  bool get isLowStock => quantityAfter < lowStockThreshold;
+  bool get isOutOfStock => quantityAfter == 0;
+  bool get becameLowStock =>
+      quantityBefore >= lowStockThreshold && isLowStock;
 }
 
 class StockRepositoryException implements Exception {

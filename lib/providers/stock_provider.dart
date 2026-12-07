@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:smart_inventory/data/repositories/stock_repository.dart';
 import 'package:smart_inventory/services/stock_service.dart';
 
 class StockProvider extends ChangeNotifier {
@@ -7,11 +8,13 @@ class StockProvider extends ChangeNotifier {
   final StockService _service;
   bool _loading = false;
   String? _error;
+  StockChangeResult? _lastResult;
 
   bool get loading => _loading;
   String? get error => _error;
+  StockChangeResult? get lastResult => _lastResult;
 
-  Future<bool> changeStock({
+  Future<StockChangeResult?> changeStock({
     required int productId,
     required StockChangeType type,
     required num amount,
@@ -20,22 +23,23 @@ class StockProvider extends ChangeNotifier {
   }) async {
     _loading = true;
     _error = null;
+    _lastResult = null;
     notifyListeners();
     try {
-      await _service.changeStock(
+      _lastResult = await _service.changeStock(
         productId: productId,
         type: type,
         amount: amount,
         reason: reason,
         userId: userId,
       );
-      return true;
+      return _lastResult;
     } on StockException catch (error) {
       _error = error.message;
-      return false;
+      return null;
     } catch (error) {
       _error = 'Unable to update stock: $error';
-      return false;
+      return null;
     } finally {
       _loading = false;
       notifyListeners();

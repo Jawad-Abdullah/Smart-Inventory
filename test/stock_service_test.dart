@@ -100,6 +100,34 @@ void main() {
     expect(history.single.quantityAfter, 6);
   });
 
+  test('stock result identifies low-stock threshold and out-of-stock changes',
+      () async {
+    final lowStockResult = await service.changeStock(
+      productId: 3,
+      type: StockChangeType.outStock,
+      amount: 6,
+      reason: 'Stock adjustment',
+      userId: 7,
+    );
+
+    expect(lowStockResult.quantityBefore, 10);
+    expect(lowStockResult.quantityAfter, 4);
+    expect(lowStockResult.isLowStock, isTrue);
+    expect(lowStockResult.becameLowStock, isTrue);
+    expect(lowStockResult.isOutOfStock, isFalse);
+
+    final outOfStockResult = await service.changeStock(
+      productId: 3,
+      type: StockChangeType.outStock,
+      amount: 4,
+      reason: 'Final sale',
+      userId: 7,
+    );
+    expect(outOfStockResult.isOutOfStock, isTrue);
+    expect(outOfStockResult.isLowStock, isTrue);
+    expect(outOfStockResult.becameLowStock, isFalse);
+  });
+
   test('rejects outgoing quantity greater than available stock', () async {
     await expectLater(
       service.changeStock(

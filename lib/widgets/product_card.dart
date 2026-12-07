@@ -43,7 +43,7 @@ class ProductCard extends StatelessWidget {
         ),
         trailing: product.isLowStock
             ? StatusBadge(
-                text: 'Low stock',
+                text: product.quantity == 0 ? 'Out of stock' : 'Low stock',
                 color: theme.colorScheme.error,
               )
             : const Icon(Icons.chevron_right),
