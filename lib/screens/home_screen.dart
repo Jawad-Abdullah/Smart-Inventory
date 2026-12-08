@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_inventory/core/constants.dart';
+import 'package:smart_inventory/providers/dashboard_provider.dart';
 import 'package:smart_inventory/providers/history_provider.dart';
+import 'package:smart_inventory/providers/product_provider.dart';
+import 'package:smart_inventory/screens/dashboard_screen.dart';
 import 'package:smart_inventory/screens/history_screen.dart';
 import 'package:smart_inventory/screens/profile_screen.dart';
 import 'package:smart_inventory/screens/products_screen.dart';
@@ -18,12 +23,11 @@ class _HomeScreenState extends State<HomeScreen> {
   HistoryProvider? _historyProvider;
   int _lastHistoryNavigationRequest = 0;
 
-  static const List<String> _titles = ['Products', 'History', 'Profile'];
-
-  final List<Widget> _pages = const [
-    ProductsScreen(),
-    HistoryScreen(),
-    ProfileScreen(),
+  static const List<String> _titles = [
+    'Dashboard',
+    'Products',
+    'History',
+    'Profile',
   ];
 
   @override
@@ -53,8 +57,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     _lastHistoryNavigationRequest = provider.historyNavigationRequest;
     if (mounted) {
-      setState(() => _selectedIndex = 1);
+      setState(() => _selectedIndex = 2);
     }
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+    if (index == 0) {
+      unawaited(context.read<DashboardProvider>().refresh());
+    }
+  }
+
+  void _showLowStockProducts() {
+    unawaited(context.read<ProductProvider>().showLowStockOnly());
+    setState(() => _selectedIndex = 1);
   }
 
   @override
@@ -65,12 +81,21 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: _pages,
+        children: [
+          DashboardScreen(onShowLowStock: _showLowStockProducts),
+          const ProductsScreen(),
+          const HistoryScreen(),
+          const ProfileScreen(),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        onTap: _selectTab,
         items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard_outlined),
+            label: 'Dashboard',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Products',

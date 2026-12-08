@@ -7,8 +7,10 @@ import 'package:smart_inventory/data/models/stock_history.dart';
 import 'package:smart_inventory/data/models/user.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/category_provider.dart';
+import 'package:smart_inventory/providers/dashboard_provider.dart';
 import 'package:smart_inventory/providers/history_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
+import 'package:smart_inventory/data/repositories/dashboard_repository.dart';
 import 'package:smart_inventory/data/repositories/stock_history_repository.dart';
 import 'package:smart_inventory/screens/home_screen.dart';
 import 'package:smart_inventory/services/category_service.dart';
@@ -16,7 +18,7 @@ import 'package:smart_inventory/services/product_service.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
 
 void main() {
-  testWidgets('home screen switches between its three tabs', (tester) async {
+  testWidgets('home screen switches between its four tabs', (tester) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -25,6 +27,11 @@ void main() {
           ),
           ChangeNotifierProvider<CategoryProvider>(
             create: (_) => CategoryProvider(service: _TestCategoryService()),
+          ),
+          ChangeNotifierProvider<DashboardProvider>(
+            create: (_) => DashboardProvider(
+              repository: _TestDashboardRepository(),
+            ),
           ),
           ChangeNotifierProvider<ProductProvider>(
             create: (_) => ProductProvider(service: _TestProductService()),
@@ -39,6 +46,9 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
+    expect(find.text('Overview'), findsOneWidget);
+    await tester.tap(find.text('Products'));
     await tester.pumpAndSettle();
     expect(find.text('No products yet'), findsOneWidget);
     await tester.tap(find.text('History'));
@@ -152,4 +162,18 @@ class _TestStockHistoryRepository extends StockHistoryRepository {
     DateTime? toDate,
   }) async =>
       0;
+}
+
+class _TestDashboardRepository extends DashboardRepository {
+  @override
+  Future<DashboardData> getDashboardData() async => const DashboardData(
+        totalProducts: 0,
+        totalStockQuantity: 0,
+        totalStockValue: 0,
+        lowStockCount: 0,
+        outOfStockCount: 0,
+        lowStockItems: [],
+        categoryBreakdown: [],
+        recentActivity: [],
+      );
 }

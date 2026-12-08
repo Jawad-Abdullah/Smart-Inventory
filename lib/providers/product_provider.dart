@@ -83,6 +83,16 @@ class ProductProvider extends ChangeNotifier {
     await _loadFirstPage();
   }
 
+  Future<void> showLowStockOnly() async {
+    _searchDebounce?.cancel();
+    _searchText = '';
+    _selectedCategoryId = null;
+    _sortBy = 'created_at';
+    _order = 'DESC';
+    _lowStockOnly = true;
+    await _loadFirstPage();
+  }
+
   Future<void> clearFilters() async {
     _searchDebounce?.cancel();
     _searchText = '';
