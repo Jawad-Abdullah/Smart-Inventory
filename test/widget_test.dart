@@ -47,6 +47,14 @@ void main() {
     );
 
     await tester.pumpAndSettle();
+    final navigationBar =
+        tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
+    final colorScheme =
+        Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
+    expect(navigationBar.items, hasLength(4));
+    expect(navigationBar.backgroundColor, colorScheme.surface);
+    expect(navigationBar.selectedItemColor, colorScheme.primary);
+    expect(navigationBar.unselectedItemColor, colorScheme.onSurfaceVariant);
     expect(find.text('Overview'), findsOneWidget);
     await tester.tap(find.text('Products'));
     await tester.pumpAndSettle();
