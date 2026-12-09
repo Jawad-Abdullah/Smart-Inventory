@@ -61,6 +61,34 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> changePassword({
+    required int userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _setLoading(true);
+    _error = null;
+    try {
+      final user = await _authService.changePassword(
+        userId: userId,
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      if (_currentUser?.id == userId) {
+        _currentUser = user;
+      }
+      return true;
+    } on AuthException catch (exception) {
+      _error = exception.message;
+      return false;
+    } catch (error) {
+      _error = 'Unable to change password: $error';
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;

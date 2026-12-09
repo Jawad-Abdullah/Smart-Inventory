@@ -5,6 +5,8 @@ import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
 import 'package:smart_inventory/screens/login_screen.dart';
 import 'package:smart_inventory/screens/categories_screen.dart';
+import 'package:smart_inventory/screens/change_password_screen.dart';
+import 'package:smart_inventory/screens/user_management_screen.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -18,6 +20,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoggingOut = false;
   bool _isGeneratingSamples = false;
   bool _isDeletingSamples = false;
+
+  Future<void> _changePassword() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => const ChangePasswordScreen(),
+      ),
+    );
+    if (changed == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password changed successfully')),
+      );
+    }
+  }
 
   Future<void> _generateSamples() async {
     setState(() => _isGeneratingSamples = true);
@@ -146,6 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onDeleteSamples: _deleteSamples,
             isGeneratingSamples: _isGeneratingSamples,
             isDeletingSamples: _isDeletingSamples,
+            onChangePassword: _changePassword,
           ),
         ),
       ),
@@ -162,6 +178,7 @@ class _ProfileDetails extends StatelessWidget {
     required this.onDeleteSamples,
     required this.isGeneratingSamples,
     required this.isDeletingSamples,
+    required this.onChangePassword,
   });
 
   final User user;
@@ -171,6 +188,7 @@ class _ProfileDetails extends StatelessWidget {
   final VoidCallback onDeleteSamples;
   final bool isGeneratingSamples;
   final bool isDeletingSamples;
+  final VoidCallback onChangePassword;
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +237,34 @@ class _ProfileDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: const Text('Change password'),
+            subtitle: const Text('Update your account password'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onChangePassword,
+          ),
+        ),
+        const SizedBox(height: 12),
+        AdminOnly(
+          child: Card(
+            child: ListTile(
+              leading: const Icon(Icons.manage_accounts_outlined),
+              title: const Text('Manage users'),
+              subtitle: const Text('View users and change their roles'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const UserManagementScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         AdminOnly(
           child: Column(
             children: [

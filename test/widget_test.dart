@@ -67,6 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Staff'), findsOneWidget);
     expect(find.text('Admin tools'), findsNothing);
+    expect(find.text('Manage users'), findsNothing);
     expect(find.text('Generate 200 sample products'), findsNothing);
     expect(find.text('Delete sample products'), findsNothing);
   });

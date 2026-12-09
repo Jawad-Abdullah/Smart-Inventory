@@ -69,6 +69,43 @@ class AuthService {
     }
   }
 
+  Future<User> changePassword({
+    required int userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (userId <= 0) {
+      throw const AuthException('Your account could not be found');
+    }
+    if (newPassword.length < 8) {
+      throw const AuthException(
+        'New password must be at least 8 characters',
+      );
+    }
+    final user = await _repository.getById(userId);
+    if (user == null) {
+      throw const AuthException('Your account could not be found');
+    }
+    final passwordMatches = await compute(_verifyPassword, {
+      'password': currentPassword,
+      'hash': user.passwordHash,
+    });
+    if (!passwordMatches) {
+      throw const AuthException('Current password is incorrect');
+    }
+
+    final newHash = await compute(_hashPassword, newPassword);
+    final updatedCount = await _repository.updatePassword(userId, newHash);
+    if (updatedCount != 1) {
+      throw const AuthException('Unable to save the new password');
+    }
+    final updatedUser = await _repository.getById(userId);
+    if (updatedUser == null) {
+      throw const AuthException('Your account could not be found');
+    }
+    return updatedUser;
+  }
+
   Future<void> logout() async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.remove(sessionUserIdKey);

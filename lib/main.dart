@@ -9,6 +9,7 @@ import 'package:smart_inventory/providers/dashboard_provider.dart';
 import 'package:smart_inventory/providers/history_provider.dart';
 import 'package:smart_inventory/providers/product_provider.dart';
 import 'package:smart_inventory/providers/stock_provider.dart';
+import 'package:smart_inventory/providers/user_management_provider.dart';
 import 'package:smart_inventory/screens/splash_screen.dart';
 
 void main() {
@@ -33,6 +34,9 @@ void main() {
         ),
         ChangeNotifierProvider<HistoryProvider>(
           create: (_) => HistoryProvider(),
+        ),
+        ChangeNotifierProvider<UserManagementProvider>(
+          create: (_) => UserManagementProvider(),
         ),
       ],
       child: const SmartInventoryApp(),

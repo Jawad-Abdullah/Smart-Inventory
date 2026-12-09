@@ -6,6 +6,8 @@ import 'package:smart_inventory/data/models/stock_history.dart';
 import 'package:smart_inventory/data/repositories/dashboard_repository.dart';
 import 'package:smart_inventory/providers/dashboard_provider.dart';
 import 'package:smart_inventory/screens/product_details_screen.dart';
+import 'package:smart_inventory/services/export_service.dart';
+import 'package:smart_inventory/widgets/admin_only.dart';
 import 'package:smart_inventory/widgets/empty_view.dart';
 import 'package:smart_inventory/widgets/error_view.dart';
 import 'package:smart_inventory/widgets/loading_view.dart';
@@ -23,6 +25,35 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  String? _exporting;
+
+  Future<void> _export({
+    required String label,
+    required Future<void> Function(ExportService service) action,
+  }) async {
+    setState(() => _exporting = label);
+    try {
+      await action(ExportService());
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$label CSV ready to share')),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to export $label: $error')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _exporting = null);
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -87,6 +118,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 12),
                     _SummaryGrid(
                         data: data, onLowStockTap: widget.onShowLowStock),
+                    const SizedBox(height: 12),
+                    AdminOnly(
+                      child: _ExportActions(
+                        exporting: _exporting,
+                        onExportInventory: () => _export(
+                          label: 'inventory',
+                          action: (service) => service.exportInventory(),
+                        ),
+                        onExportHistory: () => _export(
+                          label: 'history',
+                          action: (service) => service.exportHistory(),
+                        ),
+                      ),
+                    ),
                     if (data.totalProducts == 0) ...[
                       const SizedBox(height: 12),
                       const Card(
@@ -156,6 +201,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) {
       await context.read<DashboardProvider>().refresh();
     }
+  }
+}
+
+class _ExportActions extends StatelessWidget {
+  const _ExportActions({
+    required this.exporting,
+    required this.onExportInventory,
+    required this.onExportHistory,
+  });
+
+  final String? exporting;
+  final VoidCallback onExportInventory;
+  final VoidCallback onExportHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Export data',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: exporting == null ? onExportInventory : null,
+              icon: exporting == 'inventory'
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.inventory_2_outlined),
+              label: const Text('Export inventory'),
+            ),
+            OutlinedButton.icon(
+              onPressed: exporting == null ? onExportHistory : null,
+              icon: exporting == 'history'
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.history),
+              label: const Text('Export history'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
