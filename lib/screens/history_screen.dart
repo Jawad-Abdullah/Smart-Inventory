@@ -31,7 +31,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     _historyProvider.addListener(_syncSearchController);
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _historyProvider.list.isEmpty && !_historyProvider.loading) {
+      if (mounted &&
+          _historyProvider.list.isEmpty &&
+          !_historyProvider.loading) {
         _historyProvider.refresh();
       }
     });
@@ -128,6 +130,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           TextField(
             key: const ValueKey('history-search'),
             controller: _searchController,
+            textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: 'Search product name',
               prefixIcon: const Icon(Icons.search),
@@ -181,7 +184,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         key: const ValueKey('history-date-range'),
                         onPressed: _selectDateRange,
                         icon: const Icon(Icons.date_range),
-                        label: Text(_dateRangeLabel(context.read<HistoryProvider>())),
+                        label: Text(
+                            _dateRangeLabel(context.read<HistoryProvider>())),
                       ),
                       FilterChip(
                         key: const ValueKey('history-mine-only'),
@@ -203,7 +207,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Chip(
-                        avatar: const Icon(Icons.inventory_2_outlined, size: 18),
+                        avatar:
+                            const Icon(Icons.inventory_2_outlined, size: 18),
                         label: Text('Product #${filters.productId}'),
                       ),
                     ),

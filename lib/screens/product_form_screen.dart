@@ -183,6 +183,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               border: OutlineInputBorder(),
             ),
             textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
             validator: _validateName,
           ),
           const SizedBox(height: 16),
@@ -193,6 +194,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               border: OutlineInputBorder(),
             ),
             textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.next,
             validator: _validateSku,
             onChanged: (_) {
               if (_skuError != null) {
@@ -217,6 +219,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 border: OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(signed: true),
+              textInputAction: TextInputAction.next,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
               ],
@@ -231,6 +234,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               border: OutlineInputBorder(),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _save(),
             validator: _validatePrice,
           ),
           const SizedBox(height: 16),

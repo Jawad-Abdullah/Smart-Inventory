@@ -174,7 +174,8 @@ class _UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAdmin = user.role == 'Admin';
-    final roleColor = isAdmin ? Colors.indigo : Colors.teal;
+    final colorScheme = Theme.of(context).colorScheme;
+    final roleColor = isAdmin ? colorScheme.primary : colorScheme.tertiary;
     return Card(
       child: ListTile(
         leading: CircleAvatar(child: Text(_initials(user.name))),

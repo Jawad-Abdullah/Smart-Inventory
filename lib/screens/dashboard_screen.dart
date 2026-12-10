@@ -279,19 +279,19 @@ class _SummaryGrid extends StatelessWidget {
         title: 'Total Stock',
         value: _formatInteger(data.totalStockQuantity),
         icon: Icons.warehouse_outlined,
-        color: Colors.teal,
+        color: Theme.of(context).colorScheme.tertiary,
       ),
       _SummaryCard(
         title: 'Stock Value',
         value: '$currencyCode ${_formatMoney(data.totalStockValue)}',
         icon: Icons.payments_outlined,
-        color: Colors.indigo,
+        color: Theme.of(context).colorScheme.secondary,
       ),
       _SummaryCard(
         title: 'Low Stock',
         value: _formatInteger(data.lowStockCount),
         icon: Icons.warning_amber_rounded,
-        color: Colors.deepOrange,
+        color: Theme.of(context).colorScheme.error,
         onTap: onLowStockTap,
       ),
       _SummaryCard(

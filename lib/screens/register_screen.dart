@@ -34,8 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Validators.minLength(_nameController.text.trim(), 2, 'Name') ==
             null &&
         Validators.email(_emailController.text) == null &&
-        Validators.minLength(_passwordController.text, 8, 'Password') ==
-            null &&
+        Validators.minLength(_passwordController.text, 8, 'Password') == null &&
         Validators.matches(
               _confirmPasswordController.text,
               _passwordController.text,
@@ -45,12 +44,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit() async {
+    final auth = context.read<AuthProvider>();
+    if (auth.isLoading) {
+      return;
+    }
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    final auth = context.read<AuthProvider>();
     final success = await auth.register(
       _nameController.text,
       _emailController.text,

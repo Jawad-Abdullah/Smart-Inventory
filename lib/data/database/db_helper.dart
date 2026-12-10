@@ -16,14 +16,23 @@ class DatabaseHelper {
   static const String _databaseFileName = 'smart_inventory.db';
 
   Database? _database;
+  String? _databasePath;
+
+  Future<String> get databasePath async {
+    if (_databasePath != null) {
+      return _databasePath!;
+    }
+    final directory = await getDatabasesPath();
+    _databasePath = path.join(directory, _databaseFileName);
+    return _databasePath!;
+  }
 
   Future<Database> get database async {
     if (_database != null) {
       return _database!;
     }
 
-    final databasePath = await getDatabasesPath();
-    final fullPath = path.join(databasePath, _databaseFileName);
+    final fullPath = await databasePath;
     _database = await openDatabase(
       fullPath,
       version: _databaseVersion,
@@ -34,6 +43,14 @@ class DatabaseHelper {
       onUpgrade: _onUpgrade,
     );
     return _database!;
+  }
+
+  Future<void> closeDatabase() async {
+    final database = _database;
+    _database = null;
+    if (database != null && database.isOpen) {
+      await database.close();
+    }
   }
 
   Future<void> _onCreate(Database database, int version) async {

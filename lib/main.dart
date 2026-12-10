@@ -12,11 +12,13 @@ import 'package:smart_inventory/providers/stock_provider.dart';
 import 'package:smart_inventory/providers/user_management_provider.dart';
 import 'package:smart_inventory/screens/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final themeProvider = await ThemeProvider.load();
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider(),
         ),
@@ -53,6 +55,8 @@ class SmartInventoryApp extends StatelessWidget {
       title: appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: context.watch<ThemeProvider>().themeMode,
       home: const _DatabaseStartupScreen(),
     );
   }

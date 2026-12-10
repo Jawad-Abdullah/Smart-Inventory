@@ -5,6 +5,7 @@ import 'package:smart_inventory/data/models/category.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/data/models/stock_history.dart';
 import 'package:smart_inventory/data/models/user.dart';
+import 'package:smart_inventory/core/theme.dart';
 import 'package:smart_inventory/providers/auth_provider.dart';
 import 'package:smart_inventory/providers/category_provider.dart';
 import 'package:smart_inventory/providers/dashboard_provider.dart';
@@ -22,6 +23,9 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider<ThemeProvider>(
+            create: (_) => ThemeProvider(),
+          ),
           ChangeNotifierProvider<AuthProvider>(
             create: (_) => _TestAuthProvider(_testUser(role: 'Staff')),
           ),

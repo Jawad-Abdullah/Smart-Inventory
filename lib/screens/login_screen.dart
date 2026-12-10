@@ -33,12 +33,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    final auth = context.read<AuthProvider>();
+    if (auth.isLoading) {
+      return;
+    }
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    final auth = context.read<AuthProvider>();
     final success = await auth.login(
       _emailController.text,
       _passwordController.text,

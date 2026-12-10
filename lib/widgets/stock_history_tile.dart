@@ -16,11 +16,10 @@ class StockHistoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isStockIn = history.changeAmount > 0;
     final changeColor =
-        isStockIn ? Colors.green.shade700 : theme.colorScheme.error;
+        isStockIn ? theme.colorScheme.primary : theme.colorScheme.error;
     final date = DateTime.tryParse(history.createdAt);
     final dateLabel = date == null ? history.createdAt : _formatDateTime(date);
-    final changeLabel =
-        '${isStockIn ? '+' : ''}${history.changeAmount}';
+    final changeLabel = '${isStockIn ? '+' : ''}${history.changeAmount}';
 
     return Card(
       child: ListTile(
