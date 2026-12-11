@@ -1,153 +1,206 @@
-# Smart Inventory Management System
+# 📦 Smart Inventory Management System
 
-Smart Inventory is an offline-first Flutter mobile app for managing products,
-categories, stock changes, and inventory history. Application data is stored
-locally in SQLite on the device; there is no separate server or cloud account.
+\<p align="center">   \<b>A Smart, Offline-First Inventory Management Application Built with Flutter & Dart\</b> \</p>
 
-## Features
+\<p align="center">   Manage products, track stock, monitor inventory, and keep your business organized — all from one application. \</p>
 
-- Local account registration and sign-in, with Admin and Staff roles.
-- Product and category management, including product search, filters, sorting,
-  and paginated lists.
-- Stock-in and stock-out operations with reasons and a stock-history log.
-- Dashboard summaries for inventory, value, low stock, and recent activity.
-- User management for administrators and password changes for signed-in users.
-- Light, dark, and system theme choices.
-- CSV export and local database backup/restore.
-- Works offline after installation; authentication and inventory records are
-  stored on the device.
+\<p align="center">   ![Flutter]\([https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge\&logo=flutter\&logoColor=white))   ![Dart]\([https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge\&logo=dart\&logoColor=white))   ![SQLite]\([https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge\&logo=sqlite\&logoColor=white))   ![Provider]\([https://img.shields.io/badge/Provider-State%20Management-10B981?style=for-the-badge](https://img.shields.io/badge/Provider-State%20Management-10B981?style=for-the-badge)) \</p>
 
-## Technology
+---
 
-- Flutter with Dart and Material 3.
-- Provider (`ChangeNotifier`) for UI state.
-- SQLite via `sqflite` and `path`.
-- `shared_preferences` for the login session and theme preference.
-- `bcrypt` for password hashes.
-- `csv`, `path_provider`, `share_plus`, and `file_picker` for export and backup
-  workflows.
+## 🌟 Overview
 
-## Architecture
+**Smart Inventory** is an offline-first inventory management mobile application developed using Flutter and Dart.
 
-UI -> Provider -> Service -> Repository -> SQLite
+It helps businesses manage products, organize categories, monitor stock levels, track inventory transactions, and maintain inventory records.
 
-- **UI:** Screens and reusable widgets render state and collect user input.
-- **Provider:** ChangeNotifier classes expose state and user actions to the UI.
-- **Service:** Applies business rules and validation.
-- **Repository:** Owns parameterized SQL queries and database persistence.
-- **SQLite:** Stores all users, categories, products, and stock history on the
-  device.
+The application uses SQLite for local database storage, allowing users to manage their inventory without requiring an internet connection or cloud server.
 
-## Database
+## ✨ Key Features
 
-The local database is created and upgraded by the database helper. Foreign-key
-checks are enabled when the connection is configured.
+- 🔐 **Authentication System** – User registration and secure login.
+- 👥 **Role Management** – Separate Admin and Staff roles.
+- 📦 **Product Management** – Add, update, search, filter, and organize products.
+- 🗂️ **Category Management** – Organize products into categories.
+- 📊 **Smart Dashboard** – View inventory statistics, stock value, and recent activities.
+- 📥 **Stock In** – Record incoming inventory with transaction reasons.
+- 📤 **Stock Out** – Track outgoing inventory and stock changes.
+- 📜 **Stock History** – Maintain a history of inventory transactions.
+- 👤 **User Management** – Manage users and update account passwords.
+- 🌙 **Theme Customization** – Light, Dark, and System themes.
+- 📄 **CSV Export** – Export inventory information.
+- 💾 **Backup & Restore** – Backup and restore the local database.
+- 📴 **Offline Support** – Manage inventory locally without internet access.
 
-| Table | Stored data |
-|---|---|
-| `users` | `id`, `name`, unique `email`, `password_hash`, `role` (`Admin` or `Staff`), and `created_at` |
-| `categories` | `id` and unique `name` |
-| `products` | `id`, `name`, unique `sku`, non-negative `quantity`, positive `price`, `category_id`, soft-delete flag `is_deleted`, `created_at`, and `updated_at` |
-| `stock_history` | `id`, `product_id`, `user_id`, `change_amount`, non-negative `quantity_after`, `reason`, and `created_at` |
+## 🛠️ Technology Stack
 
-Product category and stock-history product/user references use foreign keys.
-Password values are stored as bcrypt hashes, not plain text.
+| Technology         | Purpose                        |
+| ------------------ | ------------------------------ |
+| Flutter            | Mobile application development |
+| Dart               | Programming language           |
+| SQLite             | Local database                 |
+| Provider           | State management               |
+| Shared Preferences | Session and theme preferences  |
+| Bcrypt             | Password hashing               |
+| CSV                | Data export                    |
+| Path Provider      | Local file management          |
 
-## Project structure
+## 🏗️ Application Architecture
+
+The application follows a layered architecture to keep the code organized and maintainable.
+
+```text
+             User Interface
+                   |
+                Provider
+                   |
+                 Service
+                   |
+               Repository
+                   |
+                 SQLite
+```
+
+- **UI Layer:** Screens and reusable widgets.
+- **Provider Layer:** Application state management.
+- **Service Layer:** Business logic and validation.
+- **Repository Layer:** Database queries and data operations.
+- **Database Layer:** Local SQLite storage.
+
+## 🗄️ Database Structure
+
+The application uses SQLite with the following main tables:
+
+| Table         | Description                          |
+| ------------- | ------------------------------------ |
+| Users         | User accounts and roles              |
+| Categories    | Product categories                   |
+| Products      | Product details and stock quantities |
+| Stock History | Incoming and outgoing stock records  |
+
+The database uses foreign keys to maintain relationships between records.
+
+## 📁 Project Structure
 
 ```text
 lib/
-  main.dart
-  core/           Theme, constants, and validators
-  data/
-    database/     SQLite initialization, schema, seed, and migrations
-    models/       User, Category, Product, and StockHistory models
-    repositories/ SQL queries and local persistence
-  providers/      ChangeNotifier state providers
-  screens/        Login, dashboard, products, categories, profile, and more
-  services/       Authentication, inventory, backup, export, and business rules
-  widgets/        Shared UI components
-test/             Unit and widget tests
-docs/             Manual Android test checklist
-android/          Android application and build configuration
+├── core/
+│   ├── theme/
+│   ├── constants/
+│   └── validators/
+│
+├── data/
+│   ├── database/
+│   ├── models/
+│   └── repositories/
+│
+├── providers/
+├── screens/
+├── services/
+├── widgets/
+└── main.dart
+
+assets/
+test/
+docs/
+android/
 ```
 
-## Run on an Android phone
+## 🚀 Getting Started
 
-1. Install Flutter and Android Studio with the Android SDK.
-2. On the phone, enable **Developer options** and **USB debugging**, connect it
-   by USB, and approve the computer's debugging prompt.
-3. From the project root, check that Flutter sees the phone:
+### Prerequisites
 
-   ```shell
-   flutter devices
-   ```
+- Flutter SDK
+- Dart SDK
+- Android Studio or VS Code
+- Android Emulator or Physical Android Device
 
-4. Fetch packages and launch the app, replacing `<device-id>` with the Android
-   device ID shown above:
+### Installation
 
-   ```shell
-   flutter pub get
-   flutter run -d <device-id>
-   ```
+**1. Clone the repository**
 
-For an emulator, start an Android Virtual Device in Android Studio and run
-`flutter run -d <emulator-id>`.
+```bash
+git clone https://github.com/Jawad-Abdullah/Smart-Inventory.git
+```
 
-## Default administrator
+**2. Open the project**
 
-The initial local database seeds this administrator:
+```bash
+cd Smart-Inventory
+```
 
-- Email: `admin@inventory.com`
-- Password: `Admin@123`
+**3. Install dependencies**
 
-Change the default password after the first sign-in. Registration and all
-inventory data are local to the installed app on that device.
+```bash
+flutter pub get
+```
 
-## Tests and analysis
+**4. Run the application**
 
-```shell
-flutter test
+```bash
+flutter run
+```
+
+## 📱 Screenshots
+
+Add screenshots of your application below to showcase its interface.
+
+| Login Screen         | Dashboard                |
+| -------------------- | ------------------------ |
+| Add login screenshot | Add dashboard screenshot |
+
+| Products                | Stock Management     |
+| ----------------------- | -------------------- |
+| Add products screenshot | Add stock screenshot |
+
+| Categories                | Reports                |
+| ------------------------- | ---------------------- |
+| Add categories screenshot | Add reports screenshot |
+
+## 🧪 Testing
+
+Run the following commands to check the application:
+
+```bash
 flutter analyze
 ```
 
-See [docs/test_cases.md](docs/test_cases.md) for the manual device checklist.
-
-## Build an Android APK
-
-From the project root:
-
-```shell
-flutter build apk --release
+```bash
+flutter test
 ```
 
-APK output:
+## 🔒 Important Notes
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
+- Inventory data and authentication are stored locally on the device.
+- The application does not currently support cloud synchronization or multi-device sharing.
+- Back up your database before uninstalling the application or clearing its storage.
+- Configure a private release signing key before production distribution.
+- Change the initial administrator password after the first login.
 
-The current Android Gradle configuration signs release builds with the debug
-signing key so the APK can be sideloaded for testing. This is not a suitable
-signing configuration for Play Store publication; configure a private release
-keystore before distributing a production release.
+## 🔮 Future Improvements
 
-## Known limitations
+- Cloud synchronization.
+- Barcode and QR code scanning.
+- Advanced inventory analytics.
+- PDF invoice generation.
+- Push notifications for low stock.
+- Multi-warehouse management.
 
-- There is no network synchronization or multi-device sharing; each device has
-  its own database.
-- Uninstalling or clearing app storage removes the local database. Use the
-  backup workflow to preserve data before doing so.
-- Restoring a backup replaces the current local database and signs the user
-  out.
-- Android release builds use the debug key until a release keystore is
-  configured.
+## 👨‍💻 Developer
 
-## Screenshots
+**Jawad Abdullah Khan**
 
-Add screenshots from the running app here:
+Flutter & Dart Developer | Computer Science Student
 
-- Login: `<!-- screenshot placeholder -->`
-- Dashboard: `<!-- screenshot placeholder -->`
-- Products: `<!-- screenshot placeholder -->`
-- Stock history: `<!-- screenshot placeholder -->`
+- GitHub: [@Jawad-Abdullah](https://github.com/Jawad-Abdullah)
+- Project: [Smart Inventory Management System](https://github.com/Jawad-Abdullah/Smart-Inventory)
+
+---
+
+\<p align="center">
+&#x20; ⭐ If you find this project interesting, consider giving it a star!
+\</p>
+
+\<p align="center">
+&#x20; \<b>Built with ❤️ using Flutter & Dart\</b>
+\</p>
