@@ -10,6 +10,16 @@ import 'package:smart_inventory/screens/profile_screen.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('uses the requested emerald inventory palette and Inter font', () {
+    expect(AppTheme.light.colorScheme.primary, const Color(0xFF10B981));
+    expect(AppTheme.light.scaffoldBackgroundColor, const Color(0xFFF8FAFC));
+    expect(AppTheme.light.cardTheme.color, Colors.white);
+    expect(AppTheme.light.colorScheme.onSurface, const Color(0xFF172033));
+    expect(AppTheme.light.colorScheme.tertiary, const Color(0xFFF59E0B));
+    expect(AppTheme.light.colorScheme.error, const Color(0xFFEF4444));
+    expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Inter');
+  });
+
   test('loads and persists the selected theme mode', () async {
     SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
     final provider = await ThemeProvider.load();

@@ -119,6 +119,24 @@ class HistoryProvider extends ChangeNotifier {
     await _loadFirstPage();
   }
 
+  Future<List<StockHistory>> getHistoryForReport({
+    required DateTime fromDate,
+    required DateTime toDate,
+  }) async {
+    final count = await _repository.getHistoryCount(
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+    if (count == 0) {
+      return const [];
+    }
+    return _repository.getHistory(
+      fromDate: fromDate,
+      toDate: toDate,
+      limit: count,
+    );
+  }
+
   Future<void> loadMore() async {
     if (!_hasMore || _isLoadingMore || _loading) {
       return;

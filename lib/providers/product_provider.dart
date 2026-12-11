@@ -46,6 +46,8 @@ class ProductProvider extends ChangeNotifier {
     await _loadFirstPage();
   }
 
+  Future<List<Product>> getAllProducts() => _service.getAll();
+
   void setSearch(String value) {
     _searchText = value;
     _requestId++;

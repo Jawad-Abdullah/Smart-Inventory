@@ -25,7 +25,10 @@ The application uses SQLite for local database storage, allowing users to manage
 - 📊 **Smart Dashboard** – View inventory statistics, stock value, and recent activities.
 - 📥 **Stock In** – Record incoming inventory with transaction reasons.
 - 📤 **Stock Out** – Track outgoing inventory and stock changes.
+- 📦 **Receive Inventory & Cycle Counts** – Record deliveries and confirm count variances through stock history.
+- 📈 **Inventory Reports** – Review valuation by category and recent stock movers.
 - 📜 **Stock History** – Maintain a history of inventory transactions.
+- 🎨 **Emerald UI** – Inter-based styling, stock-health indicators, and live inventory insights.
 - 👤 **User Management** – Manage users and update account passwords.
 - 🌙 **Theme Customization** – Light, Dark, and System themes.
 - 📄 **CSV Export** – Export inventory information.
@@ -40,6 +43,7 @@ The application uses SQLite for local database storage, allowing users to manage
 | Dart               | Programming language           |
 | SQLite             | Local database                 |
 | Provider           | State management               |
+| Inter              | Application typography         |
 | Shared Preferences | Session and theme preferences  |
 | Bcrypt             | Password hashing               |
 | CSV                | Data export                    |

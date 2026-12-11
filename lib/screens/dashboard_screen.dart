@@ -15,10 +15,16 @@ import 'package:smart_inventory/widgets/loading_view.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     required this.onShowLowStock,
+    required this.onReceiveInventory,
+    required this.onCycleCount,
+    required this.onShowReports,
     super.key,
   });
 
   final VoidCallback onShowLowStock;
+  final VoidCallback onReceiveInventory;
+  final VoidCallback onCycleCount;
+  final VoidCallback onShowReports;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -112,12 +118,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   children: [
                     Text(
-                      'Overview',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Warehouse overview',
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 12),
                     _SummaryGrid(
                         data: data, onLowStockTap: widget.onShowLowStock),
+                    const SizedBox(height: 10),
+                    Text(
+                      'On hand · ${_formatInteger(data.totalStockQuantity)} '
+                      'units',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 24),
+                    const _SectionHeading(title: 'Quick actions'),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        _QuickAction(
+                          title: 'Receive stock',
+                          icon: Icons.move_to_inbox_outlined,
+                          onTap: widget.onReceiveInventory,
+                        ),
+                        _QuickAction(
+                          title: 'Cycle count',
+                          icon: Icons.fact_check_outlined,
+                          onTap: widget.onCycleCount,
+                        ),
+                        _QuickAction(
+                          title: 'View reports',
+                          icon: Icons.insights_outlined,
+                          onTap: widget.onShowReports,
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     AdminOnly(
                       child: _ExportActions(
@@ -270,28 +309,22 @@ class _SummaryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final cards = [
       _SummaryCard(
-        title: 'Total Products',
+        title: 'Total SKUs',
         value: _formatInteger(data.totalProducts),
         icon: Icons.inventory_2_outlined,
         color: Theme.of(context).colorScheme.primary,
       ),
       _SummaryCard(
-        title: 'Total Stock',
-        value: _formatInteger(data.totalStockQuantity),
-        icon: Icons.warehouse_outlined,
-        color: Theme.of(context).colorScheme.tertiary,
-      ),
-      _SummaryCard(
-        title: 'Stock Value',
+        title: 'Inventory value',
         value: '$currencyCode ${_formatMoney(data.totalStockValue)}',
-        icon: Icons.payments_outlined,
-        color: Theme.of(context).colorScheme.secondary,
+        icon: Icons.account_balance_wallet_outlined,
+        color: Theme.of(context).colorScheme.primary,
       ),
       _SummaryCard(
         title: 'Low Stock',
         value: _formatInteger(data.lowStockCount),
         icon: Icons.warning_amber_rounded,
-        color: Theme.of(context).colorScheme.error,
+        color: Theme.of(context).colorScheme.tertiary,
         onTap: onLowStockTap,
       ),
       _SummaryCard(
@@ -304,17 +337,65 @@ class _SummaryGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 600 ? 3 : 2;
+        const columns = 2;
         return GridView.count(
           crossAxisCount: columns,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          childAspectRatio: columns == 2 ? 1.35 : 1.5,
+          childAspectRatio: constraints.maxWidth >= 600 ? 1.9 : 1.5,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: cards,
         );
       },
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: (MediaQuery.sizeOf(context).width - 52) / 2,
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(icon, color: colorScheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -346,7 +427,14 @@ class _SummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: color),
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: color.withAlpha(24),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: color, size: 19),
+              ),
               Text(
                 value,
                 maxLines: 1,
@@ -403,19 +491,35 @@ class _LowStockTile extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: colorScheme.errorContainer,
-          child: Icon(
-            Icons.inventory_2_outlined,
-            color: colorScheme.onErrorContainer,
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: colorScheme.tertiary.withAlpha(24),
+            borderRadius: BorderRadius.circular(12),
           ),
+          child: Icon(Icons.inventory_2_outlined, color: colorScheme.tertiary),
         ),
         title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(product.categoryName ?? 'Uncategorized'),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(product.sku),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: (product.quantity / lowStockThreshold).clamp(0, 1),
+              minHeight: 4,
+              borderRadius: BorderRadius.circular(4),
+              color: colorScheme.tertiary,
+              backgroundColor: colorScheme.surfaceContainerHighest,
+            ),
+          ],
+        ),
         trailing: Text(
           '${product.quantity} left',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: colorScheme.error,
+                color: colorScheme.tertiary,
                 fontWeight: FontWeight.bold,
               ),
         ),

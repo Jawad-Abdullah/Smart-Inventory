@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_inventory/core/constants.dart';
+import 'package:smart_inventory/core/theme.dart';
 import 'package:smart_inventory/data/models/product.dart';
 import 'package:smart_inventory/data/models/stock_history.dart';
 import 'package:smart_inventory/data/repositories/stock_history_repository.dart';
@@ -194,60 +195,114 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget _buildDetails(Product product, bool isAdmin) {
     final theme = Theme.of(context);
     final stockLoading = context.watch<StockProvider>().loading;
+    final stockColor = product.quantity == 0
+        ? AppTheme.danger
+        : product.isLowStock
+            ? AppTheme.warning
+            : AppTheme.primary;
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                product.name,
-                style: theme.textTheme.headlineSmall,
+        Container(
+          height: 184,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withAlpha(20),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Stack(
+            children: [
+              Center(
+                child: Icon(
+                  Icons.inventory_2_outlined,
+                  size: 78,
+                  color: theme.colorScheme.primary.withAlpha(180),
+                ),
               ),
-            ),
-            if (product.isLowStock)
-              StatusBadge(
-                text: product.quantity == 0 ? 'Out of stock' : 'Low stock',
-                color: theme.colorScheme.error,
+              Positioned(
+                right: 12,
+                top: 12,
+                child: StatusBadge(
+                  text: product.quantity == 0
+                      ? 'Out of stock'
+                      : product.isLowStock
+                          ? 'Needs reorder'
+                          : 'In stock',
+                  color: stockColor,
+                ),
               ),
-          ],
+            ],
+          ),
         ),
-        if (product.isLowStock) ...[
-          const SizedBox(height: 16),
-          Material(
-            color: theme.colorScheme.errorContainer,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      product.quantity == 0
-                          ? 'Out of stock'
-                          : 'Low stock: only ${product.quantity} remaining',
-                      style: TextStyle(
-                        color: theme.colorScheme.onErrorContainer,
+        const SizedBox(height: 18),
+        Text(product.name, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text(
+          'SKU  ${product.sku}',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Inventory status', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${product.quantity}',
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: stockColor,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
+                    Text(
+                      'Reorder at $lowStockThreshold units',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: (product.quantity / (lowStockThreshold * 4))
+                      .clamp(0, 1)
+                      .toDouble(),
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(8),
+                  color: stockColor,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  product.isLowStock
+                      ? product.quantity == 0
+                          ? 'This item is out of stock'
+                          : 'Stock is below the reorder threshold'
+                      : 'Stock level is healthy',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: stockColor,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
-        const SizedBox(height: 24),
-        _DetailRow(label: 'SKU', value: product.sku),
+        ),
+        const SizedBox(height: 18),
+        Text('Item information', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 6),
         _DetailRow(
           label: 'Category',
           value: product.categoryName ?? 'Uncategorized',
         ),
-        _DetailRow(label: 'Quantity', value: '${product.quantity}'),
         _DetailRow(
           label: 'Price',
           value: '$currencyCode ${product.price.toStringAsFixed(2)}',

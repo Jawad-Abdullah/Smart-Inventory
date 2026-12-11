@@ -22,25 +22,57 @@ class StockHistoryTile extends StatelessWidget {
     final changeLabel = '${isStockIn ? '+' : ''}${history.changeAmount}';
 
     return Card(
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: changeColor.withOpacity(0.12),
-          child: Icon(
-            isStockIn ? Icons.south_west : Icons.north_east,
-            color: changeColor,
-          ),
-        ),
-        title: Row(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: [
-            Expanded(
-              child: Text(
-                showProductName
-                    ? history.productName ?? 'Unknown product'
-                    : 'Stock ${isStockIn ? 'In' : 'Out'}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: changeColor.withAlpha(24),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                isStockIn ? Icons.south_west : Icons.north_east,
+                color: changeColor,
+                size: 20,
               ),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    showProductName
+                        ? history.productName ?? 'Unknown product'
+                        : 'Stock ${isStockIn ? 'In' : 'Out'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    history.reason,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '$dateLabel · ${history.userName ?? 'Unknown user'} · '
+                    'On hand ${history.quantityAfter}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               changeLabel,
               style: theme.textTheme.titleMedium?.copyWith(
@@ -50,23 +82,6 @@ class StockHistoryTile extends StatelessWidget {
             ),
           ],
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showProductName) ...[
-                Text('Quantity after: ${history.quantityAfter}'),
-              ] else ...[
-                Text('Quantity after: ${history.quantityAfter}'),
-              ],
-              Text('Reason: ${history.reason}'),
-              Text('By: ${history.userName ?? 'Unknown user'}'),
-              Text(dateLabel),
-            ],
-          ),
-        ),
-        isThreeLine: true,
       ),
     );
   }

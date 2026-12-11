@@ -19,7 +19,7 @@ import 'package:smart_inventory/services/product_service.dart';
 import 'package:smart_inventory/widgets/admin_only.dart';
 
 void main() {
-  testWidgets('home screen switches between its four tabs', (tester) async {
+  testWidgets('home screen switches between its five tabs', (tester) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -55,15 +55,15 @@ void main() {
         tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar));
     final colorScheme =
         Theme.of(tester.element(find.byType(HomeScreen))).colorScheme;
-    expect(navigationBar.items, hasLength(4));
+    expect(navigationBar.items, hasLength(5));
     expect(navigationBar.backgroundColor, colorScheme.surface);
     expect(navigationBar.selectedItemColor, colorScheme.primary);
     expect(navigationBar.unselectedItemColor, colorScheme.onSurfaceVariant);
-    expect(find.text('Overview'), findsOneWidget);
-    await tester.tap(find.text('Products'));
+    expect(find.text('Warehouse overview'), findsOneWidget);
+    await tester.tap(find.text('Inventory'));
     await tester.pumpAndSettle();
     expect(find.text('No products yet'), findsOneWidget);
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     expect(find.text('No stock history found'), findsOneWidget);
 
