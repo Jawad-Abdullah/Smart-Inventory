@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_inventory/core/theme.dart';
+import 'package:smart_inventory/data/models/user.dart';
+import 'package:smart_inventory/providers/auth_provider.dart';
+import 'package:smart_inventory/screens/profile_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,4 +21,56 @@ void main() {
     provider.dispose();
     restored.dispose();
   });
+
+  testWidgets('profile theme selector toggles and persists dark mode',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final themeProvider = await ThemeProvider.load();
+    final authProvider = _TestAuthProvider();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: themeProvider,
+        child: Consumer<ThemeProvider>(
+          builder: (context, theme, _) => MaterialApp(
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: theme.themeMode,
+            home: ChangeNotifierProvider<AuthProvider>.value(
+              value: authProvider,
+              child: const Scaffold(body: ProfileScreen()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<ThemeMode>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').last);
+    await tester.pumpAndSettle();
+
+    expect(themeProvider.themeMode, ThemeMode.dark);
+    expect(
+      SharedPreferences.getInstance().then(
+        (preferences) => preferences.getString('theme_mode'),
+      ),
+      completion('dark'),
+    );
+    themeProvider.dispose();
+    authProvider.dispose();
+  });
+}
+
+class _TestAuthProvider extends AuthProvider {
+  @override
+  User? get currentUser => const User(
+        id: 1,
+        name: 'Test Admin',
+        email: 'admin@example.com',
+        passwordHash: 'unused',
+        role: 'Admin',
+        createdAt: '2025-01-01T00:00:00.000',
+      );
 }

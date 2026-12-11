@@ -133,6 +133,35 @@ void main() {
     expect(await repository.getProductsCount(), 4);
   });
 
+  test('handles an empty inventory and paginates 501 products', () async {
+    await database.delete('products');
+    expect(await repository.getProducts(), isEmpty);
+    expect(await repository.getProductsCount(), 0);
+
+    final batch = database.batch();
+    for (var index = 0; index < 501; index++) {
+      final timestamp = DateTime(2025, 1, 1)
+          .add(Duration(seconds: index))
+          .toIso8601String();
+      batch.insert('products', {
+        'name': 'Bulk item $index',
+        'sku': 'BULK-$index',
+        'quantity': index,
+        'price': index + 1,
+        'category_id': 1,
+        'created_at': timestamp,
+        'updated_at': timestamp,
+      });
+    }
+    await batch.commit(noResult: true);
+
+    expect(await repository.getProductsCount(), 501);
+    expect(await repository.getProducts(limit: 10, offset: 0), hasLength(10));
+    final lastPage = await repository.getProducts(limit: 10, offset: 500);
+    expect(lastPage, hasLength(1));
+    expect(lastPage.single.sku, 'BULK-0');
+  });
+
   test('treats SQL injection text as a search value', () async {
     final products = await repository.getProducts(search: "' OR 1=1 --");
 
