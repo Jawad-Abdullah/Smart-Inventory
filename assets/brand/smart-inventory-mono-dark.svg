@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <mask id="face-gaps">
+      <rect width="1024" height="1024" fill="#FFFFFF"/>
+      <path d="M240 376 512 512 784 376M512 512V784" fill="none" stroke="#000000" stroke-width="22"/>
+    </mask>
+  </defs>
+  <g fill="#15201B" mask="url(#face-gaps)">
+    <path d="M512 240 240 376 512 512 784 376Z"/>
+    <path d="M240 376 512 512V784L240 648Z"/>
+    <path d="M512 512 784 376V648L512 784Z"/>
+  </g>
+</svg>

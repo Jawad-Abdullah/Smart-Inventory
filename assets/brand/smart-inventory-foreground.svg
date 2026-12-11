@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="cube-silhouette">
+      <path d="M512 240 784 376V648L512 784 240 648V376Z"/>
+    </clipPath>
+  </defs>
+  <path d="M512 240 240 376 512 512 784 376Z" fill="#FFFFFF"/>
+  <path d="M240 376 512 512V784L240 648Z" fill="#D6EFE6"/>
+  <path d="M512 512 784 376V648L512 784Z" fill="#A9DCCB"/>
+  <path d="M240 376 512 512 784 376M512 512V784" fill="none" stroke="#1F8068" stroke-width="20" clip-path="url(#cube-silhouette)"/>
+</svg>
