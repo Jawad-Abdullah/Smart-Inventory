@@ -1,205 +1,165 @@
-# 📦 Smart Inventory Management System
+<div align="center">
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Flutter-Framework-02569B?style=for-the-badge&logo=flutter&logoColor=white](https://img.shields.io/badge/Flutter-Framework-02569B?style=for-the-badge\&logo=flutter\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Dart-Language-0175C2?style=for-the-badge&logo=dart&logoColor=white](https://img.shields.io/badge/Dart-Language-0175C2?style=for-the-badge\&logo=dart\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge\&logo=sqlite\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Provider-State%20Management-7B1FA2?style=for-the-badge](https://img.shields.io/badge/Provider-State%20Management-7B1FA2?style=for-the-badge)" /> \</p>
+<img src="logo_with_name.png" alt="Smart Inventory" width="420">
 
-\<p align="center">   \<strong>Manage Smarter. Track Better. Stay Organized.\</strong> \</p>
+### Manage your shop stock easily, even without internet.
 
-\<p align="center">
-&#x20; A modern, offline-first inventory management application designed to simplify product management, stock tracking, and inventory operations.
-\</p>
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Offline](https://img.shields.io/badge/Works-Offline-1F8068?style=for-the-badge)
+
+</div>
 
 ---
 
-## ✨ Overview
+## About
 
-**Smart Inventory** is a Flutter-based mobile application that provides an organized and efficient way to manage inventory without requiring an internet connection or cloud server.
+**Smart Inventory** is a mobile app that helps shop owners keep track of their products, stock levels and stock history. Everything is stored **on the phone** using SQLite, so it works fully **offline** and needs no server or internet connection.
 
-The application uses SQLite for local data storage and Provider for state management, offering a smooth inventory management experience with separate Admin and Staff roles.
+## Features
 
-## 🚀 Key Features
+| | Feature | Description |
+|---|---|---|
+| 🔐 | **Secure login** | Passwords are hashed with bcrypt, and the session is remembered |
+| 🗂️ | **Categories** | Group products into categories |
+| 📦 | **Products** | Add, edit and remove products with SKU, price, quantity and category |
+| 🔎 | **Search and filters** | Search by name or SKU, filter by category, sort by price or quantity |
+| ➕➖ | **Stock in / out** | Update stock with a reason. Quantity can never go below zero |
+| 🕘 | **Stock history** | Every change is saved with the user, amount and time |
+| ⚠️ | **Low-stock alerts** | Warning badge, banner and phone notification when stock is low |
+| 📊 | **Dashboard** | Total products, stock value, low and out-of-stock items, recent activity |
+| 📤 | **CSV export** | Export inventory and history reports and share them |
+| 🌗 | **Dark mode** | Light, Dark or System theme |
+| 💾 | **Backup and restore** | Save and restore your data safely |
 
-| Feature                | Description                                                              |
-| ---------------------- | ------------------------------------------------------------------------ |
-| 🔐 Authentication      | Local registration and login with Admin and Staff roles                  |
-| 📊 Dashboard           | Inventory statistics, stock value, low-stock alerts, and recent activity |
-| 📦 Product Management  | Add, update, delete, search, and manage products                         |
-| 🗂️ Categories         | Organize inventory using product categories                              |
-| 📥 Stock In            | Record incoming stock with reasons                                       |
-| 📤 Stock Out           | Track outgoing stock and maintain stock history                          |
-| 📈 Stock History       | View previous inventory movements                                        |
-| 👥 User Management     | Manage users and account permissions                                     |
-| 🌙 Theme Customization | Light, Dark, and System themes                                           |
-| 📄 CSV Export          | Export inventory records                                                 |
-| 💾 Backup & Restore    | Create and restore local database backups                                |
-| 📵 Offline Support     | Access inventory data without an internet connection                     |
+## Screenshots
 
-## 🛠️ Tech Stack
+<div align="center">
 
-| Technology         | Purpose                                |
-| ------------------ | -------------------------------------- |
-| Flutter            | Cross-platform application development |
-| Dart               | Programming language                   |
-| SQLite             | Local database management              |
-| Provider           | State management                       |
-| Material 3         | Modern user interface                  |
-| Shared Preferences | Session and theme preferences          |
-| bcrypt             | Password hashing                       |
-| CSV                | Inventory data export                  |
-| File Picker        | Backup file selection                  |
-| Path Provider      | Local file management                  |
+| Login | Dashboard | Products |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="220"> | <img src="docs/screenshots/dashboard.png" width="220"> | <img src="docs/screenshots/products.png" width="220"> |
 
-## 🏗️ Application Architecture
+| Product details | Stock in / out | History |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/details.png" width="220"> | <img src="docs/screenshots/stock.png" width="220"> | <img src="docs/screenshots/history.png" width="220"> |
 
-The application follows a layered architecture to maintain clean, organized, and manageable code.
+</div>
+
+> Add your screenshots to `docs/screenshots/` with the names above.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Language | Dart |
+| Framework | Flutter (Material 3) |
+| State management | Provider |
+| Local database | SQLite (`sqflite`) |
+| Session and theme storage | `shared_preferences` |
+| Password hashing | `bcrypt` |
+| Export and sharing | `csv`, `path_provider`, `share_plus` |
+
+## Architecture
 
 ```text
-             USER INTERFACE
-                    |
-                    ▼
-                 PROVIDER
-                    |
-                    ▼
-                  SERVICE
-                    |
-                    ▼
-                REPOSITORY
-                    |
-                    ▼
-                  SQLITE
+UI (screens, widgets)
+   -> Providers (state)
+      -> Services (business rules: auth, stock)
+         -> Repositories (SQL queries)
+            -> SQLite database (on the phone)
 ```
 
-**Architecture Components:**
+The code follows a few simple rules: parameterized SQL only, no SQL inside widgets, passwords are never stored in plain text, stock quantity changes only through the stock service (inside one database transaction), and every screen handles loading, error and empty states.
 
-- **UI:** Screens and reusable interface components.
-- **Provider:** Manages application state and user interactions.
-- **Service:** Handles business logic and validation.
-- **Repository:** Manages database queries and data operations.
-- **SQLite:** Stores inventory and user information locally.
-
-## 📂 Project Structure
+## Project structure
 
 ```text
 lib/
-│
-├── core/
-│   ├── theme/
-│   ├── constants/
-│   └── validators/
-│
+├── main.dart
+├── core/            theme, constants, validators
 ├── data/
-│   ├── database/
-│   ├── models/
-│   └── repositories/
-│
-├── providers/
-│
-├── screens/
-│
-├── services/
-│
-├── widgets/
-│
-└── main.dart
-
-assets/
-docs/
-test/
-android/
-ios/
-web/
+│   ├── database/    database setup, tables, seed data
+│   ├── models/      User, Category, Product, StockHistory
+│   └── repositories/ SQL queries
+├── services/        auth, stock, export
+├── providers/       app state
+├── screens/         one folder per feature
+└── widgets/         reusable widgets
+test/                unit and widget tests
+docs/                screenshots and test cases
 ```
 
-## ⚙️ Installation & Setup
+## Database
 
-### 1. Clone the Repository
+| Table | Main columns |
+|---|---|
+| `users` | id, name, email, password_hash, role, created_at |
+| `categories` | id, name |
+| `products` | id, name, sku, quantity, price, category_id, is_deleted, created_at, updated_at |
+| `stock_history` | id, product_id, user_id, change_amount, quantity_after, reason, created_at |
 
-```bash
-git clone https://github.com/Jawad-Abdullah/Smart-Inventory.git
-```
+## Getting started
 
-### 2. Open Project Directory
+**Requirements:** [Flutter SDK](https://docs.flutter.dev/get-started/install), VS Code or Android Studio, and an Android phone with USB debugging (or an emulator).
 
-```bash
-cd Smart-Inventory
-```
+**Run on your phone**
 
-### 3. Install Dependencies
+1. On the phone open **Settings > About phone** and tap **Build number** 7 times.
+2. Open **Developer options** and turn on **USB debugging**.
+3. Connect the phone with a USB cable, choose **File transfer**, and tap **Allow**.
+4. In the project folder run:
 
 ```bash
 flutter pub get
-```
-
-### 4. Check Connected Devices
-
-```bash
 flutter devices
-```
-
-### 5. Run the Application
-
-```bash
 flutter run
 ```
 
-## 📱 Build APK
+**Default login**
 
-Generate a release APK using:
+| Email | Password |
+|---|---|
+| `admin@inventory.com` | `Admin@123` |
+
+Please change the password after your first login.
+
+**Build an APK**
 
 ```bash
 flutter build apk --release
 ```
 
-Find the generated APK at:
+The APK is created at `build/app/outputs/flutter-apk/app-release.apk`.
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
-
-## 🧪 Testing
-
-Run application tests:
-
-```bash
-flutter test
-```
-
-Check code quality:
+**Run tests**
 
 ```bash
 flutter analyze
+flutter test
 ```
 
-## ⚠️ Important Notes
+## Roadmap
 
-- Application data is stored locally on the device.
-- There is no cloud synchronization or multi-device database sharing.
-- Uninstalling the application or clearing its storage can delete local data.
-- Create database backups before removing application data.
-- Configure a private release signing key before production distribution.
+- [x] Project setup and database
+- [ ] Login and register
+- [ ] Categories and products
+- [ ] Search, filter, sort and pagination
+- [ ] Stock management and history
+- [ ] Dashboard and CSV export
+- [ ] Dark mode, backup and restore
+- [ ] Final tests and release APK
 
-## 🔮 Future Improvements
+## Developer
 
-- Cloud database synchronization.
-- Multi-device inventory management.
-- Advanced inventory analytics.
-- Barcode and QR code scanning.
-- Automated low-stock notifications.
-- PDF invoice generation.
-
-## 👨‍💻 Developer
+<div align="center">
 
 **Jawad Abdullah Khan**
 
-Flutter Developer | Computer Science Student
+Flutter and Dart developer
 
-GitHub: [@Jawad-Abdullah](https://github.com/Jawad-Abdullah)
+[![GitHub](https://img.shields.io/badge/GitHub-Jawad--Abdullah-181717?style=for-the-badge&logo=github)](https://github.com/Jawad-Abdullah)
 
----
-
-\<p align="center">
-&#x20; \<strong>Built with ❤️ using Flutter & Dart\</strong>
-\</p>
-
-\<p align="center">
-&#x20; ⭐ If you find this project interesting, consider giving it a star!
-\</p>
+</div>
