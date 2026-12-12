@@ -38,17 +38,9 @@
 
 <div align="center">
 
-| Login | Dashboard | Products |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/login.png" width="220"> | <img src="docs/screenshots/dashboard.png" width="220"> | <img src="docs/screenshots/products.png" width="220"> |
-
-| Product details | Stock in / out | History |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/details.png" width="220"> | <img src="docs/screenshots/stock.png" width="220"> | <img src="docs/screenshots/history.png" width="220"> |
+<img src="docs/screenshots/inventory.jpg" alt="Inventory screen showing product stock and categories" width="360">
 
 </div>
-
-> Add your screenshots to `docs/screenshots/` with the names above.
 
 ## Tech stack
 
